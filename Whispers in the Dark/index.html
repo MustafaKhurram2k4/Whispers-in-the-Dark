@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Whispers in the Dark</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;700&display=swap">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-black text-white overflow-hidden font-inter select-none touch-none">
+  
+  <!-- Main Menu Overlay -->
+  <div id="main-menu" class="game-overlay">
+    <h1 class="font-creepster text-5xl md:text-8xl animate-pulse text-red-600 tracking-wider text-center drop-shadow-lg">Whispers in the Dark</h1>
+    
+    <div id="loading-container" class="mt-8 text-center w-full max-w-md">
+        <p id="loading-text" class="text-xl md:text-2xl text-red-500 animate-pulse font-bold">Initializing...</p>
+        <div class="w-full h-3 bg-gray-900 rounded-full mt-2 overflow-hidden border border-gray-700">
+            <div id="loading-bar" class="h-full bg-red-700 w-0 transition-all duration-300 shadow-[0_0_10px_rgba(185,28,28,0.7)]"></div>
+        </div>
+    </div>
+
+    <div class="menu-buttons-container mt-12 space-y-4 hidden" id="menu-buttons">
+      <button id="startGameButton" class="game-button">Enter the Mansion</button>
+      <button id="loadGameButton" class="game-button hidden">Continue</button>
+      <button id="optionsButton" class="game-button">Options</button>
+      <button id="creditsButton" class="game-button">Credits</button>
+    </div>
+    
+    <p class="absolute bottom-4 text-gray-500 text-xs md:text-sm">Headphones Recommended</p>
+  </div>
+
+  <!-- Options Menu -->
+  <div id="options-menu" class="game-overlay hidden">
+    <h2 class="font-creepster text-5xl md:text-6xl mb-8 text-red-600">Options</h2>
+    <div class="menu-buttons-container space-y-6">
+      <button id="toggleMusicButton" class="game-button">Music: ON</button>
+      <button id="toggleSoundEffectsButton" class="game-button">SFX: ON</button>
+      <button id="showControlsButton" class="game-button">Controls</button>
+      <button id="hideOptionsButton" class="game-button bg-gray-800 border-gray-600 hover:bg-gray-700">Back</button>
+    </div>
+  </div>
+
+  <!-- Credits Menu -->
+  <div id="credits-menu" class="game-overlay hidden">
+    <h2 class="font-creepster text-5xl md:text-6xl mb-8 text-red-600">Credits</h2>
+    <div class="text-lg space-y-4 text-center max-w-lg bg-black/50 p-6 rounded-lg border border-gray-800 backdrop-blur-sm">
+      <p class="text-2xl font-bold text-white">Created by Mustafa Khurram</p>
+      <p class="text-gray-400 italic">A Horror Survival Experience</p>
+      <div class="mt-8 border-t border-gray-700 pt-4 text-sm text-gray-500">
+        <p>Sound Effects: Pixabay</p>
+        <p>Engine: Custom HTML5 Canvas</p>
+        <p class="mt-2">Dedicated to those who fear the dark.</p>
+      </div>
+    </div>
+    <button id="hideCreditsButton" class="game-button mt-8 bg-gray-800 border-gray-600 hover:bg-gray-700">Back</button>
+  </div>
+
+  <!-- Game UI Layer (HUD) -->
+  <div id="game-ui" class="hidden absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-safe">
+    
+    <!-- Top HUD: Stats -->
+    <div class="flex flex-wrap justify-center items-start gap-4 pt-4 px-4 w-full">
+        <!-- Sanity Bar -->
+        <div class="hud-panel flex flex-col items-center min-w-[120px]">
+            <span class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Sanity</span>
+            <div class="w-full h-3 bg-gray-900 rounded-full mt-1 overflow-hidden border border-gray-700">
+                <div id="sanity-bar-fill" class="h-full bg-green-600 w-full transition-all duration-500 shadow-[0_0_5px_rgba(22,163,74,0.5)]"></div>
+            </div>
+        </div>
+
+        <!-- Stamina Bar -->
+        <div class="hud-panel flex flex-col items-center min-w-[120px]">
+            <span class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Stamina</span>
+            <div class="w-full h-3 bg-gray-900 rounded-full mt-1 overflow-hidden border border-gray-700">
+                <div id="stamina-bar-fill" class="h-full bg-blue-500 w-full transition-all duration-200 shadow-[0_0_5px_rgba(59,130,246,0.5)]"></div>
+            </div>
+        </div>
+
+        <!-- Relics Counter -->
+        <div class="hud-panel flex items-center space-x-2 px-4">
+            <span class="text-xl filter drop-shadow">🔮</span>
+            <span id="relics-count" class="font-bold text-lg text-purple-200">0/5</span>
+        </div>
+
+        <!-- Game Clock & Level (Top Right) -->
+        <div class="hud-panel flex flex-col items-end px-3 ml-auto">
+            <div id="game-clock" class="text-red-500 font-mono text-xl font-bold tracking-widest drop-shadow-sm">00:00</div>
+            <div id="floor-display" class="text-gray-400 text-[10px] uppercase tracking-widest">Floor 1</div>
+        </div>
+    </div>
+
+    <!-- Center Interaction Prompt -->
+    <div id="interaction-prompt" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center hidden pointer-events-none">
+        <div class="bg-white/90 text-black px-6 py-2 rounded-full font-bold text-lg animate-bounce shadow-lg border-2 border-white backdrop-blur-sm">
+            Press E / Tap Hand
+        </div>
+    </div>
+  </div>
+
+  <!-- Mobile Controls Layer -->
+  <div id="mobile-controls" class="hidden absolute inset-0 z-30 pointer-events-none p-safe">
+    <!-- Left Joystick (Move) -->
+    <div class="absolute bottom-8 left-8 pointer-events-auto">
+        <div id="joystick-move" class="joystick-base backdrop-blur-md">
+            <div id="stick-move" class="joystick-stick shadow-xl"></div>
+        </div>
+    </div>
+
+    <!-- Right Joystick (Look) -->
+    <div class="absolute bottom-8 right-8 pointer-events-auto">
+        <div id="joystick-look" class="joystick-base backdrop-blur-md">
+            <div id="stick-look" class="joystick-stick shadow-xl"></div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="absolute bottom-40 right-10 pointer-events-auto flex flex-col gap-6">
+        <button id="mobile-interact" class="action-btn bg-red-900/80 border-red-500 text-3xl">
+            ✋
+        </button>
+        <button id="mobile-inventory" class="action-btn bg-gray-800/80 border-gray-500 text-2xl">
+            🎒
+        </button>
+        <button id="mobile-pause" class="action-btn bg-gray-800/80 border-gray-500 text-xl w-10 h-10">
+            ⏸
+        </button>
+    </div>
+  </div>
+
+  <!-- Game Canvas -->
+  <div id="game-view-wrapper" class="hidden">
+      <canvas id="game-canvas" class="block w-full h-full object-contain bg-black"></canvas>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pause-menu" class="modal-overlay hidden">
+    <div class="modal-content text-center border-red-900/50">
+      <h3 class="font-creepster text-5xl mb-6 text-red-600 drop-shadow-md">Paused</h3>
+      <div class="flex flex-col space-y-4">
+        <button id="resumeGameButton" class="game-button">Resume</button>
+        <button id="saveGameButton" class="game-button">Save Game</button>
+        <button id="quitToMainMenuButton" class="game-button bg-gray-800 border-gray-600 hover:bg-gray-700">Quit to Title</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory Screen -->
+  <div id="inventory-screen" class="modal-overlay hidden">
+    <div class="modal-content w-11/12 max-w-4xl bg-gray-900/95 border-gray-700">
+      <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+          <h3 class="font-creepster text-4xl text-gray-200">Inventory</h3>
+          <button id="closeInventoryButton" class="text-gray-400 hover:text-white text-4xl leading-none">&times;</button>
+      </div>
+      <div id="inventory-grid" class="grid grid-cols-4 md:grid-cols-6 gap-4 max-h-[60vh] overflow-y-auto p-2">
+           <!-- Items injected here -->
+      </div>
+      <p class="text-center text-gray-500 mt-4 text-sm">Click item to use (if consumable)</p>
+    </div>
+  </div>
+
+  <!-- Message Box -->
+  <div id="message-box" class="modal-overlay hidden z-50">
+    <div class="modal-content border-red-900 shadow-[0_0_50px_rgba(220,38,38,0.2)]">
+      <h3 id="message-title" class="text-2xl font-bold mb-3 text-red-500 font-creepster tracking-wide">Message</h3>
+      <p id="message-text" class="text-lg mb-8 text-gray-300 leading-relaxed">Text</p>
+      <button id="message-ok-button" class="game-button mx-auto block w-full">Continue</button>
+    </div>
+  </div>
+
+  <!-- Controls Info -->
+  <div id="controls-display" class="modal-overlay hidden">
+    <div class="modal-content">
+      <h3 class="font-creepster text-4xl mb-6 text-center text-red-500">Controls</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+        <div class="bg-black/30 p-4 rounded border border-gray-700">
+            <h4 class="font-bold text-red-400 mb-4 text-lg border-b border-gray-700 pb-2">PC</h4>
+            <ul class="space-y-2 text-gray-300">
+                <li class="flex justify-between"><span class="font-bold text-white">WASD</span> <span>Move</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">Shift</span> <span>Sprint</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">Mouse</span> <span>Aim Light</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">F</span> <span>Toggle Light</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">E</span> <span>Interact</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">I</span> <span>Inventory</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">ESC</span> <span>Pause</span></li>
+            </ul>
+        </div>
+        <div class="bg-black/30 p-4 rounded border border-gray-700">
+            <h4 class="font-bold text-red-400 mb-4 text-lg border-b border-gray-700 pb-2">Mobile</h4>
+            <ul class="space-y-2 text-gray-300">
+                <li class="flex justify-between"><span class="font-bold text-white">Left Stick</span> <span>Move</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">Right Stick</span> <span>Aim Light</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">Outer Ring</span> <span>Sprint</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">Hand Icon</span> <span>Interact</span></li>
+                <li class="flex justify-between"><span class="font-bold text-white">Bag Icon</span> <span>Inventory</span></li>
+            </ul>
+        </div>
+      </div>
+      <button id="closeControlsButton" class="game-button mt-6 w-full bg-gray-800 border-gray-600">Close</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
